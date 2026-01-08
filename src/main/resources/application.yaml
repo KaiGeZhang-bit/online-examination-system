@@ -1,0 +1,38 @@
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/test_system?serverTimezone=GMT%2b8
+    username: root
+    password: 817010
+
+  thymeleaf:
+    cache: false
+
+kaptcha:
+  height: 36
+  width: 110
+  content:
+    length: 4
+    source: abcdefghjklmnopqrstuvwxyzABCDEFGHJKLMNOPQRSTUVWXYZ23456789
+    space: 2
+  font:
+    color: red
+    name: Arial
+    size: 30
+  background-color:
+    from: lightGray
+    to: white
+  border:
+    enabled: false
+
+mybatis-plus:
+  global-config:
+    db-config:
+      logic-delete-field: deleteFlag
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+oss:
+  qiniu:
+    accessKey: Rmbmju6KKCQMZBeLNph0LIdoKuTBfw8skI9mdJVT
+    secretKey: C9xYHRvGSK4sgF8MXBPKNc2Ic9GcdYGuBVYc2AuQ
+    bucketname: testsystem-iurac1
+    domainname: http://rb5o4pf4r.hn-bkt.clouddn.com/

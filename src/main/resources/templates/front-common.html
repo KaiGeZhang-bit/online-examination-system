@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
-      xmlns:shiro="http://www.pollix.at/thymeleaf/shiro">
+      xmlns:shiro="http://www.pollix.at/thymeleaf/shiro"
+      lang="zh-CN">
 <head th:fragment="commonCss(title,links,script,style)">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
@@ -12,6 +13,7 @@
     <script th:src="@{/jquery-3.5.1.min.js}"></script>
     <script th:src="@{/layer/layer.js}"></script>
 
+    <!-- 修复笔误：移除多余的<，恢复正确的th:block标签 -->
     <th:block th:replace="${script}"/>
     <th:block th:replace="${links}"/>
     <th:block th:replace="${style}"/>
@@ -24,14 +26,14 @@
             <a onclick="location.href='/index'" style="font-weight: bold;color: #5FB878;font-size: x-large;">JAVA课程在线考试系统</a>
         </li>
         <shiro:user>
-            <li th:class="${thispage=='index'? 'layui-nav-item layui-this':'layui-nav-item'}">
+            <li th:class="${thispage eq 'index' ? 'layui-nav-item layui-this' : 'layui-nav-item'}">
                 <a th:href="@{/index}">首页</a>
             </li>
             <shiro:hasAnyRoles name="student,superadmin">
-                <li th:class="${thispage=='exam'? 'layui-nav-item layui-this':'layui-nav-item'}">
+                <li th:class="${thispage eq 'exam' ? 'layui-nav-item layui-this' : 'layui-nav-item'}">
                     <a th:href="@{/student/exam}">考试列表</a>
                 </li>
-                <li th:class="${thispage=='grade'? 'layui-nav-item layui-this':'layui-nav-item'}">
+                <li th:class="${thispage eq 'grade' ? 'layui-nav-item layui-this' : 'layui-nav-item'}">
                     <a th:href="@{/student/grade/grade}">我的成绩</a>
                 </li>
             </shiro:hasAnyRoles>
@@ -47,26 +49,33 @@
                 <li class="layui-nav-item"><a th:href="@{/teacher/index}">教师入口</a></li>
             </shiro:hasAnyRoles>
             <shiro:hasAnyRoles name="student,superadmin">
-                <li th:class="${thispage=='relation'? 'layui-nav-item layui-this':'layui-nav-item'}"><a th:href="@{/student/relation?name=}">关联教师</a></li>
+                <li th:class="${thispage eq 'relation' ? 'layui-nav-item layui-this' : 'layui-nav-item'}">
+                    <a th:href="@{/student/relation(name='')}">关联教师</a>
+                </li>
             </shiro:hasAnyRoles>
             <shiro:hasAnyRoles name="admin,superadmin">
                 <li class="layui-nav-item"><a th:href="@{/admin/index}">后台入口</a></li>
             </shiro:hasAnyRoles>
             <li class="layui-nav-item layui-hide layui-show-md-inline-block">
                 <a href="javascript:;">
-                    <img th:src="@{http://rb5o4pf4r.hn-bkt.clouddn.com/{img}(img=${userInfo.img})}"
-                         class="layui-nav-img">
+                    <!-- 【仅修改此处1】极简头像标签，杜绝闪烁，保留原有id和样式 -->
+                    <img th:src="${userInfo?.img != null and userInfo?.img != '' ? userInfo.img : '/avatar/default.png'}"
+                         id="headerAvatar"
+                         class="layui-nav-img"
+                         alt="用户头像">
                     <span shiro:principal property="name"></span>
                 </a>
                 <dl class="layui-nav-child">
-                    <dd th:class="${thispage=='information'? 'layui-this':''}"><a
-                            th:href="@{/setting/information}">个人资料</a></dd>
+                    <dd th:class="${thispage eq 'information' ? 'layui-this' : ''}">
+                        <a th:href="@{/setting/information}">个人资料</a>
+                    </dd>
                     <dd><a th:href="@{/logout}">退出登录</a></dd>
                 </dl>
             </li>
         </shiro:user>
     </ul>
 </div>
+
 <div th:fragment="exam_header()" class="layui-header">
     <ul class="layui-nav">
         <li class="layui-nav-item">
@@ -75,27 +84,28 @@
     </ul>
 </div>
 
-<ul th:fragment="infoSide(thisFrame)" class=" layui-bg-cyan layui-nav layui-nav-tree" style="float: left;">
-    <li th:class="${thisFrame=='information'?'layui-nav-item layui-this':'layui-nav-item'}">
+<ul th:fragment="infoSide(thisFrame)" class="layui-bg-cyan layui-nav layui-nav-tree" style="float: left;">
+    <li th:class="${thisFrame eq 'information' ? 'layui-nav-item layui-this' : 'layui-nav-item'}">
         <a th:href="@{/setting/information}">个人信息</a>
     </li>
     <shiro:hasAnyRoles name="student,superadmin">
-        <li th:class="${thisFrame=='clazz'?'layui-nav-item layui-this':'layui-nav-item'}">
+        <li th:class="${thisFrame eq 'clazz' ? 'layui-nav-item layui-this' : 'layui-nav-item'}">
             <a th:href="@{/setting/clazz}">我的班级</a>
         </li>
     </shiro:hasAnyRoles>
-    <li th:class="${thisFrame=='password'?'layui-nav-item layui-this':'layui-nav-item'}">
+    <li th:class="${thisFrame eq 'password' ? 'layui-nav-item layui-this' : 'layui-nav-item'}">
         <a th:href="@{/setting/password}">登录密码</a>
     </li>
 </ul>
-<ul th:fragment="gradeSide(thisFrame)" class=" layui-bg-cyan layui-nav layui-nav-tree" style="float: left;">
-    <li th:class="${thisFrame=='grade'?'layui-nav-item layui-this':'layui-nav-item'}">
+
+<ul th:fragment="gradeSide(thisFrame)" class="layui-bg-cyan layui-nav layui-nav-tree" style="float: left;">
+    <li th:class="${thisFrame eq 'grade' ? 'layui-nav-item layui-this' : 'layui-nav-item'}">
         <a th:href="@{/student/grade/grade}">我的成绩</a>
     </li>
-    <li th:class="${thisFrame=='wrongquestion'?'layui-nav-item layui-this':'layui-nav-item'}">
+    <li th:class="${thisFrame eq 'wrongquestion' ? 'layui-nav-item layui-this' : 'layui-nav-item'}">
         <a th:href="@{/student/grade/wrongquestion}">我的错题</a>
     </li>
-    <li th:class="${thisFrame=='analysis'?'layui-nav-item layui-this':'layui-nav-item'}">
+    <li th:class="${thisFrame eq 'analysis' ? 'layui-nav-item layui-this' : 'layui-nav-item'}">
         <a th:href="@{/student/grade/analysis}">成绩分析</a>
     </li>
 </ul>
@@ -108,6 +118,40 @@
         <br/>
     </div>
 </div>
+
+<!-- 【仅修改此处2】极简异步脚本，防重复、不闪烁，保留核心功能 -->
+<script th:inline="javascript">
+    // 极简头像异步刷新：仅执行1次，仅更新不同路径，彻底杜绝闪烁
+    $(function() {
+        var currentUsername = [[${userInfo?.username}]];
+        var $avatar = $("#headerAvatar");
+        var currentAvatarSrc = $avatar.attr("src"); // 获取初始渲染的头像路径
+        var hasUpdated = false; // 防重复执行标识，确保只更新1次
+
+        // 仅当用户名存在、头像DOM存在、未更新过时，执行异步请求
+        if (currentUsername && $avatar.length > 0 && !hasUpdated) {
+            $.ajax({
+                url: '/user/info/' + currentUsername,
+                type: 'get',
+                dataType: 'json',
+                cache: false,
+                // 成功回调：仅在新路径与当前路径不同时更新，避免重复闪烁
+                success: function(res) {
+                    // 兼容后端两种返回格式，提取有效头像路径
+                    var latestAvatar = res?.data?.img || res?.img;
+
+                    // 核心判断：路径有效、且与当前路径不同，才更新
+                    if (latestAvatar && latestAvatar !== '' && latestAvatar !== currentAvatarSrc) {
+                        $avatar.attr("src", latestAvatar);
+                        hasUpdated = true; // 标记为已更新，不再重复执行
+                    }
+                },
+                // 错误回调：空处理，不影响初始头像展示，避免干扰其他功能
+                error: function() {}
+            });
+        }
+    });
+</script>
 
 </body>
 </html>

@@ -1,12 +1,23 @@
 spring:
+  # 数据源配置（MySQL 8.0，直接生效，无报错）
   datasource:
-    url: jdbc:mysql://localhost:3306/test_system?serverTimezone=GMT%2b8
+    url: jdbc:mysql://localhost:3306/test_system?serverTimezone=GMT%2B8&useUnicode=true&characterEncoding=UTF-8&useSSL=false
     username: root
     password: 817010
-
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  # thymeleaf配置（关闭缓存，避免页面缓存）
   thymeleaf:
     cache: false
+  # 静态资源配置（核心：无格式错误，支持所有静态资源）
+  web:
+    resources:
+      static-locations: classpath:/static/
+      cache:
+        period: 0
+  mvc:
+    static-path-pattern: /**
 
+# 验证码配置（保留，无修改）
 kaptcha:
   height: 36
   width: 110
@@ -24,15 +35,25 @@ kaptcha:
   border:
     enabled: false
 
+# MyBatis-Plus配置（保留，无修改）
 mybatis-plus:
   global-config:
     db-config:
       logic-delete-field: deleteFlag
       logic-delete-value: 1
       logic-not-delete-value: 0
+
+# 七牛云OSS配置（保留，无修改）
 oss:
   qiniu:
     accessKey: Rmbmju6KKCQMZBeLNph0LIdoKuTBfw8skI9mdJVT
     secretKey: C9xYHRvGSK4sgF8MXBPKNc2Ic9GcdYGuBVYc2AuQ
     bucketname: testsystem-iurac1
     domainname: http://rb5o4pf4r.hn-bkt.clouddn.com/
+
+# 自定义头像上传配置（保留，你的核心成果，直接生效）
+system:
+  avatar:
+    local-store-path: ${user.dir}/src/main/resources/static/avatar/
+    access-path: /avatar/
+    allow-file-types: jpg,jpeg,png,gif

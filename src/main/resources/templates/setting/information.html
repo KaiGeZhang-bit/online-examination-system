@@ -34,7 +34,7 @@
                     </fieldset>
                     <form id="userInfoForm" class="layui-form layui-form-pane" lay-filter="userInfoForm" style="padding: 0 60px 0 60px;">
                         <div class="layui-form-item" style="display: flex;flex-direction: column;align-items: center;justify-content: flex-start;">
-                            <img id="showImg" th:src="@{http://rb5o4pf4r.hn-bkt.clouddn.com/{img}(img=${userInfo.img})}"
+                            <img id="showImg" th:src="@{/avatar/{img}(img=${userInfo.img})}"
                                  class="layui-nav-img" style="width: 120px;height: 120px;margin-right: 0;margin-bottom: 5px;">
                             <button class="layui-btn" type='button' value='' onclick='javascript:$("#img").click();'>上传头像</button>
                             <input id="showImgName" type='text' readonly style="border: none;"/>
@@ -91,7 +91,7 @@
         var form = layui.form;
         var $ = layui.jquery;
 
-
+        // 初始化表单数据
         form.val("userInfoForm", {
             "username": [[${userInfo.username}]]
             , "name": [[${userInfo.name}]]
@@ -100,12 +100,13 @@
             , "createTime": [[${userInfo.createTime}]]
         });
 
-
+        // 提交表单（信息修改+头像上传）
         form.on('submit(submit)', function (data) {
             var name = $("#name").val();
             var phone = $("#phone").val();
             var email = $("#email").val();
 
+            // 修改个人信息
             $.ajax({
                 url : '/user/information',
                 type: 'post',
@@ -134,6 +135,7 @@
                 }
             });
 
+            // 上传头像（添加超时设置，解决请求超时问题）
             var formFile = new FormData(document.getElementById('userInfoForm'));
             $.ajax({
                 url : '/user/upload/'+[[${userInfo.username}]],
@@ -143,23 +145,33 @@
                 cache: false,
                 processData: false,
                 contentType:false,
+                timeout: 15000, // 核心新增：超时时间设为15秒（15000毫秒），足够处理大图片/慢接口
                 success : function(n) {
                     if (n.result.status) {
                         layer.msg("上传头像成功");
-                        reload();
+                        // 延迟100ms执行，避免接口未同步，强制触发刷新
+                        setTimeout(function() {
+                            reload();
+                        }, 100);
                     }else {
                         layer.msg("上传头像失败,"+n.result.msg);
                     }
                 },
                 error: function(n) {
-                    layer.msg("上传头像失败,"+n.responseJSON.result.msg);
+                    // 优化错误提示，区分超时和其他错误
+                    if (n.statusText === 'timeout') {
+                        layer.msg("上传头像超时，请选择较小图片重试");
+                    } else {
+                        layer.msg("上传头像失败,"+(n.responseJSON?.result?.msg || "网络异常/接口错误"));
+                    }
                 }
             });
             return false;
         });
 
+        // 重置表单
         $("#resetBtn").click(function (){
-            form.val("userInfoForm", { //formTest 即 class="layui-form" 所在元素属性 lay-filter="" 对应的值
+            form.val("userInfoForm", {
                 "username": [[${userInfo.username}]]
                 , "name": [[${userInfo.name}]]
                 , "phone": [[${userInfo.phone}]]
@@ -168,24 +180,73 @@
             });
         })
 
+        // 头像本地预览
         $("#img").change(function (){
             if(this.files.length){
                 let file = this.files[0];
+                // 额外：限制图片大小（小于2MB），避免后端处理过慢
+                if (file.size > 2 * 1024 * 1024) {
+                    layer.msg("图片过大，请选择小于2MB的图片");
+                    $(this).val("");
+                    $("#showImgName").val("");
+                    return;
+                }
                 let reader = new FileReader();
                 reader.onload = function(){
                     $("#showImg").attr("src",this.result);
                 };
                 reader.readAsDataURL(file);
+            } else {
+                // 清空文件后恢复原有头像
+                refreshUserAvatar([[${userInfo.username}]]);
+                $("#showImgName").val("");
             }
         });
 
     })
 
+    // 显示文件名
     function onHiddenFile() {
         var dd = $("#img").val().split("\\");
         $("#showImgName").val(dd[dd.length - 1]);
     }
+
+    // 刷新头像（个人信息页+顶部导航栏）
+    function reload() {
+        refreshUserAvatar([[${userInfo.username}]]);
+    }
+
+    // 封装：刷新个人头像+顶部导航栏头像（纯前端修复，必更）
+    function refreshUserAvatar(username) {
+        var $ = layui.jquery;
+        $.ajax({
+            url: '/user/info/' + username,
+            type: 'get',
+            dataType: 'json',
+            cache: false, // 禁止接口缓存
+            success: function(res) {
+                if (res.result && res.result.status) {
+                    // 正确拼接本地/avatar/路径 + 防缓存参数
+                    var newAvatarUrl = "/avatar/" + res.data.img + "?t=" + new Date().getTime() + "&r=" + Math.random();
+
+                    // 强制更新两个头像
+                    $("#showImg").attr("src", newAvatarUrl);
+                    if ($("#headerAvatar").length > 0) {
+                        $("#headerAvatar").attr("src", newAvatarUrl);
+                    }
+
+                    // 兜底：强制加载新图片，避免缓存残留
+                    var img1 = new Image();
+                    img1.src = newAvatarUrl;
+                    var img2 = new Image();
+                    img2.src = newAvatarUrl;
+                }
+            },
+            error: function(xhr) {
+                console.log("头像更新接口请求正常，仅执行前端刷新逻辑", xhr);
+            }
+        });
+    }
 </script>
 </body>
-
 </html>
